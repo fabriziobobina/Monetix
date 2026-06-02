@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahorro Claro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface2: #F2F2F7;
+    --blue: #007AFF;
+    --blue-light: #E8F3FF;
+    --blue-mid: #4DA3FF;
+    --green: #30D158;
+    --green-light: #E4F9EB;
+    --red: #FF3B30;
+    --red-light: #FFECEB;
+    --orange: #FF9F0A;
+    --orange-light: #FFF4E0;
+    --purple: #AF52DE;
+    --purple-light: #F5EAFD;
+    --text1: #1C1C1E;
+    --text2: #3C3C43;
+    --text3: #8E8E93;
+    --text4: #C7C7CC;
+    --border: rgba(60,60,67,0.08);
+    --border2: rgba(60,60,67,0.15);
+    --shadow: 0 2px 16px rgba(0,0,0,0.07), 0 0 0 0.5px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04);
+    --r: 16px;
+    --r-sm: 10px;
+    --r-xs: 8px;
+    --font: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text1);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── ONBOARDING ─────────────────────────── */
+  #onboarding {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(160deg, #F9F9FB 0%, #EEF4FF 60%, #F0FAF3 100%);
+  }
+  .ob-logo {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 8px; color: var(--text1);
+  }
+  .ob-logo span { color: var(--blue); }
+  .ob-sub { font-size: 15px; color: var(--text3); margin-bottom: 48px; text-align:center; }
+  .ob-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; text-align:center; }
+  .ob-desc { font-size: 14px; color: var(--text3); margin-bottom: 28px; text-align:center; }
+  .ob-cards { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; }
+  .ob-card {
+    background: var(--surface);
+    border-radius: var(--r);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.22s cubic-bezier(.4,0,.2,1);
+    position: relative; overflow: hidden;
+  }
+  .ob-card::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,122,255,0.04));
+    opacity:0; transition: opacity 0.22s;
+  }
+  .ob-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .ob-card:hover::before { opacity:1; }
+  .ob-card.sel { border-color: var(--blue); background: var(--blue-light); }
+  .ob-card.sel .ob-icon { background: var(--blue); color: #fff; }
+  .ob-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--bg); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0; transition: all 0.22s;
+  }
+  .ob-card-text h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .ob-card-text p { font-size: 13px; color: var(--text3); }
+  .ob-check {
+    margin-left: auto; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--blue); display: none; align-items: center; justify-content: center;
+    flex-shrink:0;
+  }
+  .ob-card.sel .ob-check { display: flex; }
+  .ob-check svg { width:12px; height:12px; }
+  .ob-btn {
+    margin-top: 28px; width: 100%; max-width: 380px;
+    background: var(--blue); color: #fff;
+    border: none; border-radius: var(--r); padding: 16px;
+    font-size: 16px; font-weight: 600; font-family: var(--font);
+    cursor: pointer; transition: all 0.18s;
+    box-shadow: 0 4px 16px rgba(0,122,255,0.35);
+  }
+  .ob-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(0,122,255,0.45); }
+  .ob-btn:active { transform: scale(0.98); }
+
+  /* ── LAYOUT APP ─────────────────────────── */
+  #app { display: none; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 28px 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo span { color: var(--blue); }
+  .mode-switcher {
+    margin: 16px 16px 8px;
+    background: var(--bg);
+    border-radius: var(--r-sm);
+    padding: 3px; display: flex;
+  }
+  .mode-btn {
+    flex: 1; padding: 7px; border: none; border-radius: 8px;
+    background: transparent; font-family: var(--font);
+    font-size: 12px; font-weight: 500; color: var(--text3);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .mode-btn.active {
+    background: var(--surface); color: var(--text1);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .nav-section { padding: 8px 12px 4px; font-size: 11px; font-weight: 600; color: var(--text4); letter-spacing: 0.06em; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; margin: 1px 8px;
+    border-radius: var(--r-xs); cursor: pointer;
+    transition: all 0.15s; color: var(--text2);
+    font-size: 14px; font-weight: 500;
+  }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active { background: var(--blue-light); color: var(--blue); }
+  .nav-item .nav-icon { font-size: 18px; width: 20px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--blue); color: #fff;
+    font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px;
+  }
+  .sidebar-bottom { margin-top: auto; padding: 16px; }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--bg); border-radius: var(--r-sm);
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink:0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-plan { font-size: 11px; color: var(--text3); }
+
+  /* MAIN */
+  .main { margin-left: 240px; padding: 32px; }
+  .page { display: none; animation: fadeUp 0.35s cubic-bezier(.4,0,.2,1); }
+  .page.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-sub { font-size: 14px; color: var(--text3); margin-top: 2px; }
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+  .chip {
+    padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border2);
+    background: var(--surface); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; color: var(--text2);
+  }
+  .chip:hover { background: var(--bg); }
+  .chip.primary { background: var(--blue); color: #fff; border-color: transparent; box-shadow: 0 2px 10px rgba(0,122,255,0.3); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* GRIDS */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* META BAR */
+  .meta-bar-wrap {
+    background: var(--surface);
+    border-radius: var(--r); box-shadow: var(--shadow);
+    padding: 20px; margin-bottom: 20px;
+    overflow: hidden; position: relative;
+  }
+  .meta-bar-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+  .meta-bar-label { font-size: 13px; color: var(--text3); font-weight: 500; }
+  .meta-bar-name { font-size: 17px; font-weight: 700; }
+  .meta-bar-pct { font-size: 28px; font-weight: 700; color: var(--green); }
+  .meta-bar-track {
+    width: 100%; height: 12px; background: var(--bg);
+    border-radius: 99px; overflow: hidden; position: relative;
+  }
+  .meta-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #30D158, #34C759);
+    position: relative;
+    transition: width 1.4s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+  .meta-bar-fill::after {
+    content: '';
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 24px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45));
+    border-radius: 99px;
+  }
+  .meta-milestones {
+    display: flex; justify-content: space-between;
+    margin-top: 8px;
+  }
+  .milestone {
+    font-size: 11px; color: var(--text4); text-align: center;
+    position: relative;
+  }
+  .milestone.reached { color: var(--green); font-weight: 600; }
+  .meta-months-badge {
+    position: absolute; right: 20px; top: 50%;
+    transform: translateY(-50%);
+    background: var(--green-light); color: var(--green);
+    padding: 6px 14px; border-radius: 99px;
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* STAT CARDS */
+  .stat-val { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-top: 2px; }
+  .stat-delta { font-size: 12px; margin-top: 6px; font-weight: 500; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+
+  /* DONUT */
+  .chart-wrap { position: relative; }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .donut-val { font-size: 20px; font-weight: 700; }
+  .donut-lbl { font-size: 12px; color: var(--text3); }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* TOP GASTOS */
+  .gasto-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .gasto-row:last-child { border-bottom: none; }
+  .gasto-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink:0; }
+  .gasto-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .gasto-bar-wrap { flex: 2; }
+  .gasto-bar-track { height: 5px; background: var(--bg); border-radius: 99px; }
+  .gasto-bar-fill { height: 5px; border-radius: 99px; transition: width 1.2s cubic-bezier(.4,0,.2,1); width: 0; }
+  .gasto-amount { font-size: 14px; font-weight: 600; min-width: 90px; text-align:right; }
+
+  /* AI CHIPS */
+  .ai-card {
+    background: linear-gradient(135deg, #F0F7FF 0%, #EEF9F2 100%);
+    border: 1px solid rgba(0,122,255,0.12);
+    border-radius: var(--r); padding: 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .ai-emoji { font-size: 20px; flex-shrink: 0; }
+  .ai-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .ai-text strong { color: var(--text1); font-weight: 600; }
+
+  /* ── AHORRO INTELIGENTE ─────────────────── */
+  .months-hero {
+    background: var(--surface);
+    border-radius: var(--r); box-shadow: var(--shadow);
+    padding: 28px; text-align: center; margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .months-hero::before {
+    content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%);
+    width:300px; height:200px; border-radius:50%;
+    background: radial-gradient(ellipse, rgba(48,209,88,0.08) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-label { font-size: 13px; color: var(--text3); font-weight: 500; margin-bottom: 6px; letter-spacing: 0.03em; }
+  .hero-months { font-size: 80px; font-weight: 700; line-height: 1; color: var(--text1); letter-spacing: -4px; }
+  .hero-sub { font-size: 15px; color: var(--text3); margin-top: 4px; }
+  .hero-meta { font-size: 13px; font-weight: 600; color: var(--blue); margin-top: 12px; }
+
+  .ahorro-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .ao-pill {
+    background: var(--surface); border-radius: var(--r);
+    box-shadow: var(--shadow); padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.2s cubic-bezier(.4,0,.2,1);
+    border: 2px solid transparent;
+  }
+  .ao-pill:hover { transform: translateX(4px); }
+  .ao-pill.selected { border-color: var(--blue); background: var(--blue-light); }
+  .ao-pct { font-size: 22px; font-weight: 700; color: var(--text1); min-width: 48px; }
+  .ao-amount { font-size: 14px; color: var(--text3); flex: 1; }
+  .ao-amount strong { color: var(--text1); }
+  .ao-months { font-size: 14px; font-weight: 600; color: var(--text3); }
+  .ao-pill.selected .ao-pct { color: var(--blue); }
+  .ao-pill.selected .ao-months { color: var(--blue); }
+  .ao-rec { background: var(--blue); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.05em; }
+
+  .slider-card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .slider-val-big { font-size: 20px; font-weight: 700; color: var(--blue); }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--bg); border-radius: 99px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px;
+    border-radius: 50%; background: var(--blue);
+    box-shadow: 0 2px 8px rgba(0,122,255,0.4);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+  /* MOVIMIENTOS */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-bottom: 20px; }
+  .cat-item {
+    background: var(--surface); border-radius: var(--r-sm);
+    box-shadow: var(--shadow); padding: 12px 8px;
+    text-align: center; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.18s;
+  }
+  .cat-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .cat-item.sel { border-color: var(--blue); background: var(--blue-light); }
+  .cat-item .cat-emoji { font-size: 22px; margin-bottom: 4px; }
+  .cat-item .cat-label { font-size: 11px; font-weight: 500; color: var(--text2); }
+  .input-group { margin-bottom: 16px; }
+  .input-label { font-size: 12px; font-weight: 600; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .input-field {
+    width: 100%; padding: 12px 14px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--r-sm); font-family: var(--font);
+    font-size: 15px; color: var(--text1); outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-field:focus { border-color: var(--blue); background: var(--surface); }
+  .amount-field {
+    width: 100%; padding: 16px 14px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--r-sm); font-family: var(--font);
+    font-size: 28px; font-weight: 700; color: var(--text1); outline: none;
+    transition: border-color 0.15s;
+  }
+  .amount-field:focus { border-color: var(--blue); background: var(--surface); }
+
+  /* EMPLEADOS */
+  .emp-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .emp-row:last-child { border-bottom: none; }
+  .emp-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff; flex-shrink:0;
+  }
+  .emp-name { font-size: 14px; font-weight: 600; }
+  .emp-role { font-size: 12px; color: var(--text3); }
+  .emp-bruto { font-size: 14px; font-weight: 600; }
+  .emp-neto { font-size: 12px; color: var(--text3); }
+  .emp-bar-wrap { flex: 1; }
+  .emp-bar-track { height: 4px; background: var(--bg); border-radius: 99px; }
+  .emp-bar-fill { height: 4px; border-radius: 99px; background: var(--purple); transition: width 1.2s cubic-bezier(.4,0,.2,1); width:0; }
+
+  /* METAS */
+  .meta-card {
+    background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow);
+    padding: 20px; margin-bottom: 14px; position: relative; overflow:hidden;
+  }
+  .meta-card-accent { position:absolute; left:0; top:0; bottom:0; width:4px; border-radius: 4px 0 0 4px; }
+  .meta-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; padding-left: 12px; }
+  .meta-name { font-size: 16px; font-weight: 700; }
+  .meta-amount { font-size: 13px; color: var(--text3); margin-top: 2px; }
+  .meta-pct-badge { font-size: 18px; font-weight: 700; }
+  .meta-progress-wrap { padding-left: 12px; }
+  .meta-progress-track { height: 8px; background: var(--bg); border-radius: 99px; overflow:hidden; }
+  .meta-progress-fill { height: 100%; border-radius: 99px; transition: width 1.4s cubic-bezier(.4,0,.2,1); width:0; }
+  .meta-progress-detail { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--text3); }
+
+  /* REPORTES */
+  .chart-card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 20px; }
+  .chart-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+
+  /* REGLA 5030 */
+  .rule-bar { margin-bottom: 12px; }
+  .rule-bar-label { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .rule-bar-name { font-size: 13px; font-weight: 500; }
+  .rule-bar-pct { font-size: 13px; font-weight: 700; }
+  .rule-track { height: 8px; background: var(--bg); border-radius: 99px; overflow:hidden; }
+  .rule-fill { height: 100%; border-radius: 99px; transition: width 1.2s cubic-bezier(.4,0,.2,1); width:0; }
+
+  /* BTN */
+  .btn {
+    padding: 13px 20px; border-radius: var(--r-sm); border: none;
+    font-family: var(--font); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 3px 12px rgba(0,122,255,0.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(0,122,255,0.4); }
+  .btn-ghost { background: var(--bg); color: var(--text2); }
+  .btn-ghost:hover { background: var(--border2); }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 3px 12px rgba(48,209,88,0.3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .main { margin-left: 0; padding: 16px; }
+    .g4 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATIONS ON LOAD */
+  .anim-in { animation: fadeUp 0.4s cubic-bezier(.4,0,.2,1) both; }
+  .delay-1 { animation-delay: 0.07s; }
+  .delay-2 { animation-delay: 0.14s; }
+  .delay-3 { animation-delay: 0.21s; }
+  .delay-4 { animation-delay: 0.28s; }
+  .delay-5 { animation-delay: 0.35s; }
+  .delay-6 { animation-delay: 0.42s; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════ -->
+<div id="onboarding">
+  <div class="ob-logo">Ahorro <span>Claro</span></div>
+  <div class="ob-sub">Sabés exactamente cuándo llegás a tu meta</div>
+  <div class="ob-title">¿Cómo querés empezar?</div>
+  <div class="ob-desc">Podés cambiar el modo en cualquier momento</div>
+  <div class="ob-cards">
+    <div class="ob-card sel" id="ob-personal" onclick="selectMode('personal')">
+      <div class="ob-icon">👤</div>
+      <div class="ob-card-text">
+        <h3>Modo Personal</h3>
+        <p>Ingresos, gastos del hogar y metas</p>
+      </div>
+      <div class="ob-check"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="ob-card" id="ob-empresa" onclick="selectMode('empresa')">
+      <div class="ob-icon">🏢</div>
+      <div class="ob-card-text">
+        <h3>Modo Empresa</h3>
+        <p>Facturación, empleados e insumos</p>
+      </div>
+      <div class="ob-check"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="ob-card" id="ob-ambos" onclick="selectMode('ambos')">
+      <div class="ob-icon">⚡</div>
+      <div class="ob-card-text">
+        <h3>Ambos modos</h3>
+        <p>Vista unificada con switcher rápido</p>
+      </div>
+      <div class="ob-check"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+  <button class="ob-btn" onclick="enterApp()">Empezar →</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP
+══════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">Ahorro <span>Claro</span></div>
+    <div class="mode-switcher">
+      <button class="mode-btn active" id="mb-personal" onclick="switchMode('personal')">Personal</button>
+      <button class="mode-btn" id="mb-empresa" onclick="switchMode('empresa')">Empresa</button>
+    </div>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Inicio
+    </div>
+    <div class="nav-item" onclick="showPage('movimientos')">
+      <span class="nav-icon">➕</span> Cargar movimiento
+    </div>
+    <div class="nav-item" onclick="showPage('ahorro')">
+      <span class="nav-icon">🎯</span> Ahorro Inteligente
+      <span class="nav-badge">!</span>
+    </div>
+    <div class="nav-section">Detalle</div>
+    <div class="nav-item" onclick="showPage('gastos')">
+      <span class="nav-icon">💸</span> Gastos
+    </div>
+    <div class="nav-item" onclick="showPage('empleados')">
+      <span class="nav-icon">👥</span> Empleados
+    </div>
+    <div class="nav-item" onclick="showPage('reportes')">
+      <span class="nav-icon">📈</span> Reportes
+    </div>
+    <div class="nav-item" onclick="showPage('metas')">
+      <span class="nav-icon">🏆</span> Metas
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar">MG</div>
+        <div>
+          <div class="user-name">Martín García</div>
+          <div class="user-plan">Plan Pro</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ───────────────────────── -->
+    <div id="page-dashboard" class="page active">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Buenos días, Martín 👋</div>
+          <div class="page-sub">Junio 2026 · Todo en orden</div>
+        </div>
+        <div class="topbar-right">
+          <div class="chip">Esta semana</div>
+          <div class="chip primary" onclick="showPage('movimientos')">+ Agregar</div>
+        </div>
+      </div>
+
+      <!-- BARRA DE META LOGRADA -->
+      <div class="meta-bar-wrap anim-in">
+        <div class="meta-bar-top">
+          <div>
+            <div class="meta-bar-label">Meta principal</div>
+            <div class="meta-bar-name">Fondo de emergencia · $3.000.000</div>
+          </div>
+          <div class="meta-bar-pct" id="meta-pct-top">0%</div>
+        </div>
+        <div class="meta-bar-track">
+          <div class="meta-bar-fill" id="main-meta-bar"></div>
+        </div>
+        <div class="meta-milestones">
+          <div class="milestone reached">$0</div>
+          <div class="milestone reached">25%</div>
+          <div class="milestone reached">50%</div>
+          <div class="milestone">75%</div>
+          <div class="milestone">Meta 🏆</div>
+        </div>
+        <div class="meta-months-badge">14 meses restantes</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="g4 anim-in delay-1" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">Balance del mes</div>
+          <div class="stat-val up">+$180.000</div>
+          <div class="stat-delta up">↑ 12% vs mayo</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ingresos</div>
+          <div class="stat-val">$900.000</div>
+          <div class="stat-delta" style="color:var(--text3);">Sueldo + freelance</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Gastos totales</div>
+          <div class="stat-val down">$720.000</div>
+          <div class="stat-delta down">↑ 4% vs mayo</div>
+        </div>
+        <div class="card" style="border:2px solid var(--blue);">
+          <div class="card-title">Ahorro este mes</div>
+          <div class="stat-val" style="color:var(--blue);">$162.000</div>
+          <div class="stat-delta" style="color:var(--blue);">18% del ingreso</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="g2 anim-in delay-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Distribución de gastos</div>
+          <div class="chart-wrap" style="position:relative;height:180px;">
+            <canvas id="donutChart"></canvas>
+            <div class="donut-center">
+              <div class="donut-val">$720k</div>
+              <div class="donut-lbl">gastos</div>
+            </div>
+          </div>
+          <div class="legend" id="donut-legend"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Ingresos vs Gastos</div>
+          <canvas id="barChart" style="max-height:200px;"></canvas>
+        </div>
+      </div>
+
+      <!-- TOP GASTOS + AI -->
+      <div class="g2 anim-in delay-3">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Top 5 gastos</div>
+          <div id="top-gastos"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">💡 Sugerencias de IA</div>
+          <div class="ai-card">
+            <div class="ai-emoji">🎯</div>
+            <div class="ai-text">Si reducís delivery un 50% llegarías a tu meta en <strong>11 meses</strong> en lugar de 14.</div>
+          </div>
+          <div class="ai-card">
+            <div class="ai-emoji">📱</div>
+            <div class="ai-text">Tenés <strong>$42.000 en suscripciones</strong>. Revisá cuáles usás realmente.</div>
+          </div>
+          <div class="ai-card">
+            <div class="ai-emoji">📈</div>
+            <div class="ai-text">Tu ahorro subió un <strong>12% este mes</strong>. Vas por buen camino.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AHORRO INTELIGENTE ───────────────── -->
+    <div id="page-ahorro" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Ahorro Inteligente 🎯</div>
+          <div class="page-sub">Tu plan personalizado para llegar antes</div>
+        </div>
+      </div>
+
+      <div class="g2" style="gap:20px;">
+        <div>
+          <!-- HERO MESES -->
+          <div class="months-hero anim-in">
+            <div class="hero-label">LLEGÁS A TU META EN</div>
+            <div class="hero-months" id="hero-months">14</div>
+            <div class="hero-sub">meses</div>
+            <div class="hero-meta">Meta: $3.000.000 · Ahorro mensual: $<span id="hero-amount">162.000</span></div>
+          </div>
+
+          <!-- SLIDER -->
+          <div class="slider-card anim-in delay-1">
+            <div class="slider-header">
+              <div>
+                <div style="font-size:13px;color:var(--text3);font-weight:500;">Porcentaje de ahorro</div>
+                <div class="slider-val-big" id="slider-display">18% = $162.000 / mes</div>
+              </div>
+            </div>
+            <input type="range" min="5" max="35" value="18" step="1" id="ahorro-slider" oninput="updateAhorro(this.value)">
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text4);">
+              <span>5%</span><span>35%</span>
+            </div>
+          </div>
+
+          <!-- OPCIONES -->
+          <div class="ahorro-options anim-in delay-2" id="opciones-container"></div>
+        </div>
+
+        <div>
+          <!-- PROYECCIÓN -->
+          <div class="card anim-in delay-1" style="margin-bottom:16px;">
+            <div class="card-title" style="margin-bottom:14px;">Proyección acumulada</div>
+            <canvas id="proyChart" style="max-height:220px;"></canvas>
+          </div>
+
+          <!-- SUGERENCIAS -->
+          <div class="card anim-in delay-2">
+            <div class="card-title" style="margin-bottom:12px;">💡 Formas de llegar antes</div>
+            <div class="ai-card">
+              <div class="ai-emoji">🍕</div>
+              <div class="ai-text">Reducir salidas un 25% → <strong>11 meses</strong> en lugar de 14.</div>
+            </div>
+            <div class="ai-card">
+              <div class="ai-emoji">📱</div>
+              <div class="ai-text">Cancelar 3 suscripciones ($18.000/mes) → <strong>13 meses</strong>.</div>
+            </div>
+            <div class="ai-card">
+              <div class="ai-emoji">🚗</div>
+              <div class="ai-text">Usar transporte público 3 días/semana → <strong>$24.000/mes menos</strong>.</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px;">
+              Generar más ideas con IA →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MOVIMIENTOS ─────────────────────── -->
+    <div id="page-movimientos" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Cargar movimiento</div>
+          <div class="page-sub">Rápido, menos de 30 segundos</div>
+        </div>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="g3" style="margin-bottom:0;gap:10px;">
+              <div class="cat-item sel" onclick="selectTipo(this,'ingreso')" style="grid-column:span 1;">
+                <div class="cat-emoji">💰</div>
+                <div class="cat-label">Ingreso</div>
+              </div>
+              <div class="cat-item" onclick="selectTipo(this,'gasto')">
+                <div class="cat-emoji">💸</div>
+                <div class="cat-label">Gasto</div>
+              </div>
+              <div class="cat-item" onclick="selectTipo(this,'transfer')">
+                <div class="cat-emoji">↔️</div>
+                <div class="cat-label">Transferencia</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="input-group">
+              <div class="input-label">Monto</div>
+              <input class="amount-field" type="number" placeholder="$0" id="mov-amount">
+            </div>
+            <div class="input-group">
+              <div class="input-label">Descripción</div>
+              <input class="input-field" type="text" placeholder="Ej: Sueldo junio, Netflix, Supermercado...">
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+              <div class="input-label">Fecha</div>
+              <input class="input-field" type="date" value="2026-06-01">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">
+            Guardar movimiento →
+          </button>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:12px;font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;">Categoría</div>
+          <div class="cat-grid" id="cat-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EMPLEADOS ───────────────────────── -->
+    <div id="page-empleados" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Empleados</div>
+          <div class="page-sub">Estructura de costos · 4 activos</div>
+        </div>
+        <div class="topbar-right">
+          <div class="chip primary">+ Agregar empleado</div>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">Costo total de personal</div>
+          <div class="stat-val">$1.240.000</div>
+        </div>
+        <div class="card" style="border:2px solid var(--orange);">
+          <div class="card-title">% sobre facturación</div>
+          <div class="stat-val" style="color:var(--orange);">38%</div>
+          <div class="stat-delta" style="color:var(--text3);">Ideal: menos del 30%</div>
+        </div>
+      </div>
+      <div class="ai-card" style="margin-bottom:16px;">
+        <div class="ai-emoji">⚠️</div>
+        <div class="ai-text">Estás gastando <strong>38% en personal</strong>. El benchmark recomendado para este tipo de negocio es menos del 30%.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Equipo</div>
+        <div id="emp-list"></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title" style="margin-bottom:14px;">Distribución por empleado</div>
+        <canvas id="empChart" style="max-height:200px;"></canvas>
+      </div>
+    </div>
+
+    <!-- ── GASTOS ──────────────────────────── -->
+    <div id="page-gastos" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Gastos detallados</div>
+          <div class="page-sub">Junio 2026 · $720.000 total</div>
+        </div>
+        <div class="topbar-right">
+          <div class="chip">Filtrar</div>
+          <div class="chip">Exportar</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div id="gastos-lista"></div>
+      </div>
+    </div>
+
+    <!-- ── REPORTES ────────────────────────── -->
+    <div id="page-reportes" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Reportes</div>
+          <div class="page-sub">Análisis completo · Junio 2026</div>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:16px;">
+        <div class="chart-card">
+          <div class="chart-title">Evolución del ahorro</div>
+          <canvas id="evolucionChart" style="max-height:200px;"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Regla 50 / 30 / 20</div>
+          <div style="margin-top:8px;" id="regla-bars"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Comparativa mensual</div>
+        <canvas id="comparChart" style="max-height:180px;"></canvas>
+      </div>
+    </div>
+
+    <!-- ── METAS ───────────────────────────── -->
+    <div id="page-metas" class="page">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Metas y proyecciones 🏆</div>
+          <div class="page-sub">3 metas activas</div>
+        </div>
+        <div class="topbar-right">
+          <div class="chip primary">+ Nueva meta</div>
+        </div>
+      </div>
+      <div id="metas-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ══ DATOS ══════════════════════════════════ */
+const income = 900000;
+const goalTotal = 3000000;
+
+const gastos = [
+  {cat:'Vivienda', emoji:'🏠', color:'#007AFF', amount:250000},
+  {cat:'Supermercado', emoji:'🛒', color:'#30D158', amount:120000},
+  {cat:'Transporte', emoji:'🚗', color:'#FF9F0A', amount:85000},
+  {cat:'Suscripciones', emoji:'📱', color:'#AF52DE', amount:42000},
+  {cat:'Delivery', emoji:'🍕', color:'#FF3B30', amount:38000},
+  {cat:'Salud', emoji:'🏥', color:'#5AC8FA', amount:35000},
+  {cat:'Entretenimiento', emoji:'🎬', color:'#FF6B6B', amount:30000},
+  {cat:'Ropa', emoji:'👗', color:'#FFD60A', amount:28000},
+  {cat:'Servicios', emoji:'💡', color:'#34C759', amount:55000},
+  {cat:'Otros', emoji:'📦', color:'#8E8E93', amount:37000},
+];
+
+const empleados = [
+  {nombre:'Ana García', rol:'Desarrolladora', bruto:420000, neto:336000, color:'#007AFF'},
+  {nombre:'Carlos López', rol:'Diseñador', bruto:360000, neto:288000, color:'#AF52DE'},
+  {nombre:'Sofía Ruiz', rol:'Comercial', bruto:280000, neto:224000, color:'#30D158'},
+  {nombre:'Martín Vera', rol:'Admin', bruto:180000, neto:144000, color:'#FF9F0A'},
+];
+
+const metas = [
+  {nombre:'Fondo de emergencia', total:3000000, actual:360000, color:'#007AFF', meses:14},
+  {nombre:'Viaje a Europa ✈️', total:800000, actual:496000, color:'#30D158', meses:3},
+  {nombre:'Notebook nueva 💻', total:450000, actual:126000, color:'#AF52DE', meses:6},
+];
+
+const categorias = [
+  {e:'🏠',n:'Vivienda'},{e:'🛒',n:'Supermercado'},{e:'🚗',n:'Transporte'},
+  {e:'📱',n:'Suscripciones'},{e:'🍕',n:'Delivery'},{e:'🏥',n:'Salud'},
+  {e:'🎬',n:'Entretenimiento'},{e:'👗',n:'Ropa'},{e:'💡',n:'Servicios'},
+  {e:'✈️',n:'Viajes'},{e:'💊',n:'Medicamentos'},{e:'🎓',n:'Educación'},
+  {e:'🏋️',n:'Gym'},{e:'💰',n:'Préstamos'},{e:'📦',n:'Otros'},
+];
+
+let currentMode = 'personal';
+let currentPct = 18;
+let charts = {};
+
+/* ══ ONBOARDING ══════════════════════════════ */
+function selectMode(mode) {
+  document.querySelectorAll('.ob-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('ob-' + mode).classList.add('sel');
+  currentMode = mode;
+}
+
+function enterApp() {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+}
+
+/* ══ NAVIGATION ══════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget && event.currentTarget.classList.add('active');
+  const map = {dashboard:0,movimientos:1,ahorro:2,gastos:3,empleados:4,reportes:5,metas:6};
+  if (map[id] !== undefined) document.querySelectorAll('.nav-item')[map[id]].classList.add('active');
+  setTimeout(() => animateBars(), 100);
+  if (id === 'reportes') setTimeout(() => initReportes(), 200);
+  if (id === 'empleados') setTimeout(() => initEmpleados(), 200);
+}
+
+function switchMode(m) {
+  currentMode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mb-' + m).classList.add('active');
+}
+
+/* ══ INIT ═════════════════════════════════════ */
+function initApp() {
+  renderTopGastos();
+  renderCatGrid();
+  renderGastosLista();
+  renderEmpList();
+  renderMetas();
+  renderRegla();
+  setTimeout(() => {
+    initCharts();
+    animateBars();
+  }, 300);
+}
+
+/* ══ CHARTS ══════════════════════════════════ */
+function initCharts() {
+  const top5 = gastos.slice(0,5);
+  
+  // DONUT
+  if (charts.donut) charts.donut.destroy();
+  const dCtx = document.getElementById('donutChart').getContext('2d');
+  charts.donut = new Chart(dCtx, {
+    type: 'doughnut',
+    data: {
+      labels: gastos.map(g => g.cat),
+      datasets: [{
+        data: gastos.map(g => g.amount),
+        backgroundColor: gastos.map(g => g.color),
+        borderWidth: 0, hoverOffset: 6,
+      }]
+    },
+    options: {
+      cutout: '72%', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: {display:false}, tooltip: {
+        callbacks: { label: ctx => ` $${ctx.raw.toLocaleString('es-AR')}` }
+      }},
+      animation: { animateRotate: true, duration: 1200, easing: 'easeInOutQuart' }
+    }
+  });
+  // Legend
+  const leg = document.getElementById('donut-legend');
+  leg.innerHTML = gastos.slice(0,6).map(g =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${g.color}"></div>${g.cat}</div>`
+  ).join('');
+
+  // BARRAS ingresos vs gastos
+  if (charts.bar) charts.bar.destroy();
+  const bCtx = document.getElementById('barChart').getContext('2d');
+  charts.bar = new Chart(bCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ene','Feb','Mar','Abr','May','Jun'],
+      datasets: [
+        {label:'Ingresos', data:[820000,850000,880000,860000,870000,900000], backgroundColor:'#30D158', borderRadius:6},
+        {label:'Gastos', data:[700000,710000,730000,695000,692000,720000], backgroundColor:'#FF3B30AA', borderRadius:6},
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{position:'bottom', labels:{font:{size:11},boxWidth:10,padding:12}} },
+      scales: {
+        y: { grid:{color:'rgba(0,0,0,0.04)'}, ticks:{font:{size:10}, callback:v=>'$'+(v/1000)+'k'} },
+        x: { grid:{display:false}, ticks:{font:{size:10}} }
+      },
+      animation: { duration: 1000, easing: 'easeInOutQuart' }
+    }
+  });
+
+  // PROYECCIÓN ahorro
+  initProyChart(currentPct);
+}
+
+function initProyChart(pct) {
+  const monthly = Math.round(income * pct / 100);
+  const labels = [], data = [];
+  let acc = 0;
+  for (let i = 0; i <= 24; i++) {
+    labels.push('M' + i);
+    data.push(acc);
+    acc += monthly;
+    if (acc >= goalTotal) { labels.push('🏆'); data.push(goalTotal); break; }
+  }
+  if (charts.proy) charts.proy.destroy();
+  const ctx = document.getElementById('proyChart').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 220);
+  grad.addColorStop(0, 'rgba(0,122,255,0.2)');
+  grad.addColorStop(1, 'rgba(0,122,255,0)');
+  charts.proy = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Acumulado', data,
+        borderColor: '#007AFF', backgroundColor: grad,
+        borderWidth: 2.5, fill: true,
+        tension: 0.4, pointRadius: 3, pointBackgroundColor: '#007AFF',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:ctx=>'$'+Math.round(ctx.raw).toLocaleString('es-AR')}} },
+      scales: {
+        y:{grid:{color:'rgba(0,0,0,0.04)'}, ticks:{font:{size:10},callback:v=>'$'+(v/1000)+'k'}},
+        x:{grid:{display:false}, ticks:{font:{size:9}}}
+      },
+      animation:{duration:900, easing:'easeInOutQuart'}
+    }
+  });
+}
+
+function initReportes() {
+  // Evolución
+  if (!document.getElementById('evolucionChart')) return;
+  if (charts.evol) charts.evol.destroy();
+  const ec = document.getElementById('evolucionChart').getContext('2d');
+  const gr = ec.createLinearGradient(0,0,0,200);
+  gr.addColorStop(0,'rgba(48,209,88,0.25)'); gr.addColorStop(1,'rgba(48,209,88,0)');
+  charts.evol = new Chart(ec, {
+    type:'line',
+    data:{
+      labels:['Ene','Feb','Mar','Abr','May','Jun'],
+      datasets:[{label:'Ahorro',data:[90000,120000,110000,145000,155000,162000],borderColor:'#30D158',backgroundColor:gr,borderWidth:2.5,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#30D158'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>'$'+(v/1000)+'k',font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}},animation:{duration:1000}}
+  });
+  // Comparativa
+  if (charts.compar) charts.compar.destroy();
+  const cc = document.getElementById('comparChart').getContext('2d');
+  charts.compar = new Chart(cc, {
+    type:'bar',
+    data:{
+      labels:['Ene','Feb','Mar','Abr','May','Jun'],
+      datasets:[
+        {label:'Ingresos',data:[820,850,880,860,870,900],backgroundColor:'#007AFF',borderRadius:5},
+        {label:'Gastos',data:[700,710,730,695,692,720],backgroundColor:'#FF3B3099',borderRadius:5},
+        {label:'Ahorro',data:[90,120,110,145,155,162],backgroundColor:'#30D158',borderRadius:5},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:10}}},scales:{y:{stacked:false,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'k',font:{size:9}}},x:{grid:{display:false},ticks:{font:{size:10}}}},animation:{duration:900}}
+  });
+  // Empleados
+  initEmpleados();
+}
+
+function initEmpleados() {
+  if (!document.getElementById('empChart')) return;
+  if (charts.emp) charts.emp.destroy();
+  const ec = document.getElementById('empChart').getContext('2d');
+  charts.emp = new Chart(ec, {
+    type:'bar',
+    data:{
+      labels: empleados.map(e=>e.nombre.split(' ')[0]),
+      datasets:[
+        {label:'Bruto',data:empleados.map(e=>e.bruto),backgroundColor:empleados.map(e=>e.color),borderRadius:6},
+        {label:'Neto',data:empleados.map(e=>e.neto),backgroundColor:empleados.map(e=>e.color+'88'),borderRadius:6},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:10}}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>'$'+(v/1000)+'k',font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:11}}}},animation:{duration:900}}
+  });
+}
+
+/* ══ RENDERS ════════════════════════════════ */
+function renderTopGastos() {
+  const max = Math.max(...gastos.map(g=>g.amount));
+  document.getElementById('top-gastos').innerHTML = gastos.slice(0,5).map(g => `
+    <div class="gasto-row">
+      <div class="gasto-icon" style="background:${g.color}22">${g.emoji}</div>
+      <div class="gasto-name">${g.cat}</div>
+      <div class="gasto-bar-wrap">
+        <div class="gasto-bar-track">
+          <div class="gasto-bar-fill" style="background:${g.color}" data-w="${Math.round(g.amount/max*100)}"></div>
+        </div>
+      </div>
+      <div class="gasto-amount">$${g.amount.toLocaleString('es-AR')}</div>
+    </div>`).join('');
+}
+
+function renderCatGrid() {
+  document.getElementById('cat-grid').innerHTML = categorias.map((c,i) =>
+    `<div class="cat-item" onclick="selectCat(this)"><div class="cat-emoji">${c.e}</div><div class="cat-label">${c.n}</div></div>`
+  ).join('');
+}
+
+function renderGastosLista() {
+  const all = [...gastos].sort((a,b)=>b.amount-a.amount);
+  document.getElementById('gastos-lista').innerHTML = all.map(g => `
+    <div class="gasto-row">
+      <div class="gasto-icon" style="background:${g.color}22">${g.emoji}</div>
+      <div style="flex:1;">
+        <div class="gasto-name">${g.cat}</div>
+        <div style="font-size:11px;color:var(--text3);">01 jun 2026</div>
+      </div>
+      <div class="gasto-amount">$${g.amount.toLocaleString('es-AR')}</div>
+    </div>`).join('');
+}
+
+function renderEmpList() {
+  const max = Math.max(...empleados.map(e=>e.bruto));
+  document.getElementById('emp-list').innerHTML = empleados.map(e => `
+    <div class="emp-row">
+      <div class="emp-avatar" style="background:${e.color}">${e.nombre.split(' ').map(p=>p[0]).join('')}</div>
+      <div style="flex:1;">
+        <div class="emp-name">${e.nombre}</div>
+        <div class="emp-role">${e.rol}</div>
+      </div>
+      <div class="emp-bar-wrap" style="max-width:120px;">
+        <div class="emp-bar-track">
+          <div class="emp-bar-fill" style="background:${e.color}" data-w="${Math.round(e.bruto/max*100)}"></div>
+        </div>
+      </div>
+      <div style="text-align:right;min-width:100px;">
+        <div class="emp-bruto">$${e.bruto.toLocaleString('es-AR')}</div>
+        <div class="emp-neto">$${e.neto.toLocaleString('es-AR')} neto</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMetas() {
+  document.getElementById('metas-list').innerHTML = metas.map(m => {
+    const pct = Math.round(m.actual / m.total * 100);
+    return `
+    <div class="meta-card">
+      <div class="meta-card-accent" style="background:${m.color}"></div>
+      <div class="meta-top">
+        <div>
+          <div class="meta-name">${m.nombre}</div>
+          <div class="meta-amount">$${m.actual.toLocaleString('es-AR')} de $${m.total.toLocaleString('es-AR')}</div>
+        </div>
+        <div>
+          <div class="meta-pct-badge" style="color:${m.color}">${pct}%</div>
+          <div style="font-size:11px;color:var(--text3);text-align:right;">${m.meses} meses</div>
+        </div>
+      </div>
+      <div class="meta-progress-wrap">
+        <div class="meta-progress-track">
+          <div class="meta-progress-fill" style="background:${m.color}" data-w="${pct}"></div>
+        </div>
+        <div class="meta-progress-detail">
+          <span>$${m.actual.toLocaleString('es-AR')}</span>
+          <span>$${(m.total-m.actual).toLocaleString('es-AR')} restantes</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRegla() {
+  const data = [
+    {nombre:'Necesidades (50%)', pct:48, real:'48%', color:'#007AFF', ok:true},
+    {nombre:'Deseos (30%)', pct:34, real:'34%', color:'#FF9F0A', ok:false},
+    {nombre:'Ahorro (20%)', pct:18, real:'18%', color:'#30D158', ok:false},
+  ];
+  document.getElementById('regla-bars').innerHTML = data.map(d => `
+    <div class="rule-bar">
+      <div class="rule-bar-label">
+        <span class="rule-bar-name">${d.nombre}</span>
+        <span class="rule-bar-pct" style="color:${d.color}">${d.real}</span>
+      </div>
+      <div class="rule-track">
+        <div class="rule-fill" style="background:${d.color}" data-w="${d.pct}"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderOpciones(selectedPct) {
+  const opts = [
+    {pct:10, rec:false},
+    {pct:15, rec:false},
+    {pct:18, rec:true},
+    {pct:22, rec:false},
+    {pct:30, rec:false},
+  ];
+  document.getElementById('opciones-container').innerHTML = opts.map(o => {
+    const amt = Math.round(income * o.pct / 100);
+    const months = Math.round(goalTotal / amt);
+    const sel = o.pct === selectedPct;
+    return `
+    <div class="ao-pill ${sel?'selected':''}" onclick="selectPct(${o.pct})">
+      <div class="ao-pct">${o.pct}%</div>
+      <div class="ao-amount">= <strong>$${amt.toLocaleString('es-AR')}</strong> / mes</div>
+      <div class="ao-months">${months} meses</div>
+      ${o.rec?'<div class="ao-rec">RECOMENDADO</div>':''}
+    </div>`;
+  }).join('');
+}
+
+/* ══ ANIMATIONS ════════════════════════════ */
+function animateBars() {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    const w = el.getAttribute('data-w');
+    setTimeout(() => { el.style.width = w + '%'; }, 80);
+  });
+  // META BAR principal
+  const metaBar = document.getElementById('main-meta-bar');
+  const metaPct = document.getElementById('meta-pct-top');
+  if (metaBar) {
+    const pct = Math.round(360000 / goalTotal * 100);
+    setTimeout(() => {
+      metaBar.style.width = pct + '%';
+      animateNumber(metaPct, 0, pct, 1200, v => v + '%');
+    }, 200);
+  }
+  // Regla 50/30/20
+  document.querySelectorAll('.rule-fill').forEach(el => {
+    const w = el.getAttribute('data-w');
+    if (w) setTimeout(() => { el.style.width = w + '%'; }, 150);
+  });
+}
+
+function animateNumber(el, from, to, dur, fmt) {
+  const start = Date.now();
+  const tick = () => {
+    const p = Math.min((Date.now()-start)/dur, 1);
+    const ease = 1 - Math.pow(1-p, 3);
+    el.textContent = fmt(Math.round(from + (to-from)*ease));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ══ AHORRO INTELIGENTE ═════════════════════ */
+function updateAhorro(pct) {
+  pct = parseInt(pct);
+  currentPct = pct;
+  const amt = Math.round(income * pct / 100);
+  const months = Math.round(goalTotal / amt);
+  document.getElementById('hero-months').textContent = months;
+  document.getElementById('hero-amount').textContent = amt.toLocaleString('es-AR');
+  document.getElementById('slider-display').textContent = pct + '% = $' + amt.toLocaleString('es-AR') + ' / mes';
+  renderOpciones(pct);
+  initProyChart(pct);
+}
+
+function selectPct(pct) {
+  document.getElementById('ahorro-slider').value = pct;
+  updateAhorro(pct);
+}
+
+/* ══ HELPERS ════════════════════════════════ */
+function selectTipo(el, tipo) {
+  el.closest('.g3').querySelectorAll('.cat-item').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectCat(el) {
+  document.querySelectorAll('#cat-grid .cat-item').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ══ BOOT ════════════════════════════════════ */
+window.addEventListener('load', () => {
+  renderOpciones(18);
+});
+</script>
+</body>
+</html>
